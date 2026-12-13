@@ -51,8 +51,9 @@ export function makeEndScreen(app) {
     const sb = scoreBreakdown(run);
     panel(ctx, 650, 108, 600, 300, { fill: 'rgba(28,14,4,0.94)', stroke: PAL.amber });
     text(ctx, 'SCORE', 672, 146, { size: 24, color: PAL.honey, strokeWidth: 4 });
+    const rowH = Math.min(30, 196 / sb.lines.length);
     sb.lines.forEach((l, i) => {
-      const y = 182 + i * 30;
+      const y = 178 + i * rowH;
       text(ctx, l.label, 672, y, { size: 18, color: PAL.cream, stroke: null });
       text(ctx, `${l.count} × ${l.each}`, 1010, y, { size: 18, align: 'right', color: PAL.wax, stroke: null });
       text(ctx, `= ${l.points}`, 1230, y, { size: 20, align: 'right', color: PAL.honey, stroke: null });

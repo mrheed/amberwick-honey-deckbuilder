@@ -15,7 +15,7 @@ export function wireFeedback(scr) {
     scr.later(d, () => {
       if (loss > 0) {
         const big = loss >= 15;
-        scr.floats.add(`-${loss}`, p.x + (scr.rand() - 0.5) * 30, p.y - 10, { color: cause === 'venom' ? PAL.venom : '#ffffff', size: big ? 54 : 40, vy: -70, life: 1.1 });
+        scr.floats.add(`-${loss}`, p.x + (scr.rand() - 0.5) * 30, p.y - 10, { color: cause === 'venom' ? PAL.venom : '#ffffff', size: big ? 60 : 48, vy: -70, life: 1.1 });
         scr.flashes.flash(target.uid);
         scr.shake.kick(target.isHero ? 9 : big ? 8 : 4);
         scr.particles.burst(p.x, p.y + 20, big ? 22 : 12, { color: target.isHero ? '#ff6a5a' : '#ffe58a', speed: 280, life: 0.55, size: 4 });

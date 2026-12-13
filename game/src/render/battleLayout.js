@@ -19,12 +19,12 @@ export function enemyX(index, count) {
 
 /** Target pose of each card in a hand of n (centre x, centre y, angle, scale). */
 export function handPose(i, n, hovered) {
-  const spacing = Math.min(132, 760 / Math.max(1, n));
+  const spacing = Math.min(150, 760 / Math.max(1, n));
   const total = spacing * (n - 1);
   const off = i - (n - 1) / 2;
   const x = 640 - total / 2 + i * spacing;
   if (hovered) return { x, y: 800 - CARD_H * 0.66, angle: 0, scale: 1.3 };
-  return { x, y: 670 + off * off * 3.2, angle: off * 0.05, scale: 1 };
+  return { x, y: 670 + off * off * 3, angle: off * 0.035, scale: 1 };
 }
 
 export function cardRect(pose) {
