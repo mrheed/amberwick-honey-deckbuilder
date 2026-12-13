@@ -14,11 +14,13 @@ import { cardDef } from '../combat/cardText.js';
 import { TOTAL_FLOORS } from '../data/acts.js';
 import { deathAdvice } from '../run/deathAdvice.js';
 import { drawRunTimeline } from '../render/runTimeline.js';
+import { saveRun } from '../run/records.js';
 
 export function makeEndScreen(app) {
   const scr = { name: 'end', t: 0 };
   scr.enter = () => {
     scr.t = 0;
+    scr.saved = app.frozen ? null : saveRun(app.run, scoreBreakdown(app.run).total);
     app.audio.music(app.run.result === 'victory' ? 'title' : 'none');
     app.audio.play(app.run.result === 'victory' ? 'victory' : 'defeat');
   };
@@ -58,6 +60,7 @@ export function makeEndScreen(app) {
     roundRect(ctx, 672, 370, 558, 3, 1);
     ctx.fillStyle = PAL.amber;
     ctx.fill();
+    if (scr.saved && scr.saved.isBest) text(ctx, 'NEW BEST!', 672, 400, { size: 22, color: '#9dff7a', strokeWidth: 4 });
     text(ctx, `TOTAL ${sb.total}`, 1230, 400, { size: 26, align: 'right', color: PAL.honey, strokeWidth: 5 });
     // tallies
     panel(ctx, 30, 312, 590, 96, { fill: 'rgba(28,14,4,0.94)', stroke: PAL.amber });

@@ -26,6 +26,8 @@ Oak to the wasps' Paper Nest: 3 acts, 30 floors on a honeycomb map, each act end
   caps every hit.
 - **Honeycomb map** of fights, elites, Strange Cells (6 events), the Pollen Market, Nectar Springs and
   Amber Caches; **17 charms**; rewards, upgrades and card removal.
+- **Coach line** over the knight that names the decision each turn with its numbers
+  ("Spend 4 Honey on Glaze (+16 Wax) → live at 12 HP").
 - **End screen** that says why you fell and what would have saved you, the score as a formula and
   the whole climb as a timeline.
 - Synthesised sound effects and music (WebAudio), damage numbers, honey particles, screen shake.

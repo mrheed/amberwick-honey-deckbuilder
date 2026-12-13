@@ -3,7 +3,7 @@
 // cards); right click cancels. Keys: 1-9 pick a card, Tab cycles targets, Enter or Space plays,
 // E ends the turn, D shows the deck.
 import { PAL, FONT_DISPLAY } from '../render/theme.js';
-import { text, button, roundRect, panel } from '../render/draw.js';
+import { text, button, roundRect, panel, wrapLines } from '../render/draw.js';
 import { drawBackground } from '../render/background.js';
 import { drawHud } from '../render/hud.js';
 import { drawCard, CARD_W, CARD_H } from '../render/cardView.js';
@@ -29,6 +29,7 @@ import { forecastHoney, honeyFromCard } from '../combat/honeyRule.js';
 import { HIVE_RULE, HONEY_PER_HELD_CARD, KEYWORDS } from '../data/keywords.js';
 import { beginFight, settleFight } from '../sim/autoRun.js';
 import { wireFeedback } from './combatFeedback.js';
+import { coachLine } from '../combat/coach.js';
 
 export function makeCombatScreen(app) {
   const scr = {
@@ -333,7 +334,7 @@ export function makeCombatScreen(app) {
         ctx.stroke();
         ctx.restore();
       }
-      if (scr.flashes.level(e.uid) > 0) ctx.filter = 'brightness(2.2)';
+      if (scr.flashes.level(e.uid) > 0) ctx.filter = 'brightness(1.7)';
       drawEnemyArt(ctx, e.def.art, p.x, p.y, e.def.size, t, { lunge: scr.poses.get(e.uid, 'lunge'), hurt: scr.poses.get(e.uid, 'hurt') });
       ctx.filter = 'none';
       ctx.restore();
@@ -360,18 +361,27 @@ export function makeCombatScreen(app) {
     }
     const heroChips = drawFighterPlate(ctx, c.hero, HERO_X, GROUND_Y + 30, 190, { ghostHp: scr.ghost.get('hero'), name: 'BOMBELLE', nameSize: 18 });
     if (input) for (const r of heroChips) if (input.over(r.x, r.y, r.w, r.h)) tipRequest = { x: r.x + r.w / 2, y: r.y + 26, title: `${r.status.def.name} ${r.status.n}`, body: r.status.def.text };
-    // incoming danger line
+    // incoming danger line and the coach's one sentence, above the knight
     const incoming = alive.reduce((s, e) => s + intentDamage(c, e), 0);
-    if (incoming > 0 && c.phase === 'player') {
+    const coach = coachLine(c);
+    if ((incoming > 0 || coach) && c.phase === 'player' && !c.result) {
       const net = Math.max(0, incoming - c.hero.block);
       const lethal = net >= c.hero.hp;
-      roundRect(ctx, HERO_X - 120, GROUND_Y - 300, 240, 34, 10);
-      ctx.fillStyle = lethal ? 'rgba(170,20,10,0.92)' : 'rgba(60,8,4,0.85)';
+      const w = 316;
+      const cx = 372;
+      const top = GROUND_Y - 336;
+      ctx.save();
+      ctx.font = 'bold 16px sans-serif';
+      const lines = coach ? wrapLines(ctx, coach.text, w - 24).slice(0, 2) : [];
+      ctx.restore();
+      roundRect(ctx, cx - w / 2, top, w, 36 + lines.length * 20, 10);
+      ctx.fillStyle = lethal ? 'rgba(150,18,8,0.92)' : 'rgba(40,16,4,0.9)';
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#ff4b3a';
+      ctx.strokeStyle = lethal ? '#ff4b3a' : PAL.amber;
       ctx.stroke();
-      text(ctx, lethal ? `INCOMING ${incoming} · LETHAL!` : `INCOMING ${incoming} · TAKE ${net}`, HERO_X, GROUND_Y - 276, { size: 18, align: 'center', color: lethal ? '#ffffff' : net > 0 ? '#ffb0a0' : '#9dff7a', strokeWidth: 4 });
+      text(ctx, incoming > 0 ? (lethal ? `INCOMING ${incoming} · LETHAL!` : `INCOMING ${incoming} · TAKE ${net}`) : 'NO ATTACK COMING', cx, top + 25, { size: 20, align: 'center', color: lethal ? '#ffffff' : net > 0 ? '#ffb0a0' : '#9dff7a', strokeWidth: 4 });
+      lines.forEach((line, k) => text(ctx, line, cx, top + 48 + k * 20, { size: 16, align: 'center', color: coach.tone === 'danger' ? '#ffe08a' : coach.tone === 'honey' ? PAL.honey : PAL.wax, strokeWidth: 4 }));
     }
     ctx.restore();
     // callouts
@@ -499,7 +509,7 @@ function ruleNote(c, e) {
   if (e.st.watchful) return c.stungThisTurn ? 'WATCHFUL: already +1 Buzz this turn' : 'WATCHFUL: your 1st STING gives it +1 Buzz';
   if (e.st.thief && e.stolen > 0) return `THIEF: holds ${e.stolen} of your Honey`;
   if (e.stolen > 0) return `HOLDS ${e.stolen} STOLEN HONEY (kill to recover)`;
-  if (e.st.paper) return `PAPER ARMOR: max ${e.st.paper} damage per hit`;
+  if (e.st.paper) return `PAPER ARMOR: max ${e.st.paper}/hit`;
   return null;
 }
 

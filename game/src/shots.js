@@ -66,12 +66,12 @@ export const SCENES = {
     const c = scr.c;
     const card = bestAttack(c);
     const boss = c.enemies.find((e) => e.def.boss && e.alive) ?? c.enemies.find((e) => e.alive);
-    if (card) scr.tryPlay(card, needsTarget(card) ? boss : null);
-    step(app, 0.36);
-    const sweet = c.piles.hand.find((x) => honeyCost(x) > 0);
+    const sweet = c.piles.hand.find((x) => honeyCost(x) > 0 && x !== card);
     if (sweet) scr.hover = sweet.uid;
-    step(app, 0.12);
-    scr.hover = sweet ? sweet.uid : null;
+    step(app, 0.3);
+    if (card) scr.tryPlay(card, needsTarget(card) ? boss : null);
+    if (sweet) scr.hover = sweet.uid;
+    step(app, 0.27);
   },
   /** The honeycomb map of Act III, halfway up, the road so far in gold. */
   map(app, seed) {

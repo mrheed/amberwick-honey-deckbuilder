@@ -13,6 +13,7 @@ const shot = params.get('shot');
 const audio = shot ? makeSilentAudio() : makeAudio();
 const input = makeInput(view);
 const app = makeApp(audio);
+window.amberwick = app;
 
 if (shot) {
   stageShot(app, shot, Number(params.get('seed') ?? 1));
