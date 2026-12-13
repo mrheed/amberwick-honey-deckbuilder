@@ -41,6 +41,24 @@ await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, dev
 await send('Page.navigate', { url: 'http://127.0.0.1:8392/index.html' });
 await sleep(1500);
 await click(640, 712);
+if (process.argv[4] === 'rooms') {
+  // Visit each room screen directly and click through its controls.
+  await evalJs('window.amberwick.run.pollen = 999; window.amberwick.go("shop", {}); 1');
+  await sleep(300);
+  for (const [x, y] of [[165, 290], [337, 290], [245, 520], [880, 520]]) await click(x, y);
+  await sleep(300);
+  await click(640 - 3 * 160 + 60, 200);
+  await key('Escape');
+  await evalJs('window.amberwick.go("rest", {}); 1'); await sleep(200);
+  await click(850, 663); await sleep(300); await click(640 - 3 * 160 + 60, 200); await sleep(200); await key('Enter');
+  await evalJs('window.amberwick.go("event", {}); 1'); await sleep(200); await key('2'); await key('Enter');
+  await evalJs('window.amberwick.go("treasure", {}); 1'); await sleep(200); await key('Enter');
+  await key('m'); await sleep(200); await key('Escape'); await key('d'); await sleep(200); await key('Escape');
+  console.log('rooms state', await evalJs('JSON.stringify({ screen: window.amberwick.current.name, deck: window.amberwick.run.deck.length, ups: window.amberwick.run.stats.upgrades, removed: window.amberwick.run.stats.removed, pollen: window.amberwick.run.pollen, charms: window.amberwick.run.charms.length })'));
+  console.log(errors.length ? `ERRORS:\n${errors.join('\n')}` : 'no page errors');
+  ws.close(); proc.kill(); server.close();
+  process.exit(0);
+}
 const seen = {};
 let floors = 0;
 for (let i = 0; i < steps; i += 1) {
